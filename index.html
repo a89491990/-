@@ -1,0 +1,179 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:transparent}
+.wrap{padding:1.5rem 0}
+.hdr{margin-bottom:1.5rem}
+.hdr h1{font-size:20px;font-weight:500;margin-bottom:4px}
+.hdr p{font-size:13px;color:var(--color-text-secondary)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.sc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.sc-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.sc-val{font-size:18px;font-weight:500}
+.sc-val.green{color:var(--color-text-success)}
+.sc-val.amber{color:var(--color-text-warning)}
+.pbar-wrap{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px;margin-bottom:1.5rem}
+.pbar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--color-text-secondary)}
+.pbar-top span:last-child{font-weight:500;color:var(--color-text-primary)}
+.pbar-outer{background:var(--color-border-tertiary);border-radius:100px;height:10px;overflow:hidden}
+.pbar-inner{height:100%;border-radius:100px;background:var(--color-background-success);transition:width 0.6s ease}
+.btns{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+button{font-family:var(--font-sans);font-size:13px;padding:7px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);cursor:pointer}
+button:hover{background:var(--color-background-secondary)}
+button.primary{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+button.primary:hover{opacity:0.85}
+button.danger{color:var(--color-text-danger);border-color:var(--color-border-danger)}
+button.danger:hover{background:var(--color-background-danger)}
+.section-label{font-size:12px;font-weight:500;color:var(--color-text-secondary);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.dc{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 8px;text-align:center;cursor:pointer;transition:border-color 0.15s,background 0.15s;position:relative}
+.dc:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.dc.done{background:var(--color-background-success);border-color:var(--color-border-success)}
+.dc.today{border:1.5px solid var(--color-border-info);background:var(--color-background-info)}
+.dc-day{font-size:10px;color:var(--color-text-tertiary);margin-bottom:4px}
+.dc.done .dc-day{color:var(--color-text-success)}
+.dc.today .dc-day{color:var(--color-text-info)}
+.dc-amt{font-size:14px;font-weight:500}
+.dc.done .dc-amt{color:var(--color-text-success)}
+.dc.today .dc-amt{color:var(--color-text-info)}
+.dc-check{font-size:11px;margin-top:4px;color:var(--color-text-tertiary)}
+.dc.done .dc-check{color:var(--color-text-success)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:24px;width:280px;position:relative}
+.modal h2{font-size:16px;font-weight:500;margin-bottom:4px}
+.modal p{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px}
+.modal-amt{font-size:28px;font-weight:500;margin-bottom:6px}
+.modal-cum{font-size:12px;color:var(--color-text-secondary);margin-bottom:18px}
+.modal-btns{display:flex;gap:8px}
+.modal-close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;cursor:pointer;color:var(--color-text-tertiary);padding:0}
+.modal-close:hover{color:var(--color-text-primary);background:none;border:none}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}}
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">১০০ দিনের সঞ্চয় পরিকল্পনা — ১,০০,০০০ টাকা</h2>
+  <div class="hdr">
+    <h1>১০০ দিনের সঞ্চয় পরিকল্পনা</h1>
+    <p>লক্ষ্য: ১,০০,০০০ টাকা — প্রতিদিন একটু একটু করে</p>
+  </div>
+
+  <div class="stats" id="statsGrid"></div>
+
+  <div class="pbar-wrap">
+    <div class="pbar-top">
+      <span>সঞ্চয় অগ্রগতি</span>
+      <span id="pctLabel">0%</span>
+    </div>
+    <div class="pbar-outer">
+      <div class="pbar-inner" id="pbar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="primary" onclick="markNext()">আজকের দিন সম্পন্ন করুন</button>
+    <button onclick="undoLast()">সর্বশেষ পূর্বাবস্থায় ফেরান</button>
+    <button class="danger" onclick="resetAll()">রিসেট করুন</button>
+  </div>
+
+  <div class="section-label">দৈনিক সঞ্চয় তালিকা</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="modal-backdrop" id="backdrop">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="mTitle"></h2>
+    <p id="mDesc"></p>
+    <div class="modal-amt" id="mAmt"></div>
+    <div class="modal-cum" id="mCum"></div>
+    <div class="modal-btns">
+      <button id="mToggle" onclick="modalToggle()"></button>
+      <button onclick="closeModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const savings=[200,500,300,800,400,1000,600,700,300,1200,500,900,400,1500,600,800,300,1000,700,500,1200,400,900,600,1500,300,800,1000,500,700,1600,600,1200,400,800,1000,500,1500,700,900,1200,300,800,1000,600,1500,500,700,1200,400,1600,800,1000,600,1500,700,1200,500,900,400,1500,800,1000,1200,600,700,1600,500,900,400,1200,800,1500,600,1000,500,700,1600,900,400,1500,1200,800,1000,600,700,1600,500,900,400,1200,1500,800,1000,600,700,1600,500,900,2000];
+const TOTAL=savings.reduce((a,b)=>a+b,0);
+let done=new Set(JSON.parse(localStorage.getItem('s100v2_done')||'[]'));
+let activeIdx=null;
+
+function fmt(n){return'৳'+n.toLocaleString('en-IN')}
+function cum(i){return savings.slice(0,i+1).reduce((a,b)=>a+b,0)}
+function save(){localStorage.setItem('s100v2_done',JSON.stringify([...done]))}
+
+function render(){
+  const saved=[...done].reduce((a,d)=>a+savings[d],0);
+  const remaining=savings.reduce((a,v,i)=>done.has(i)?a:a+v,0);
+  const pct=Math.round((saved/TOTAL)*100);
+  const nextDay=savings.findIndex((_,i)=>!done.has(i));
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="sc"><div class="sc-label">মোট লক্ষ্য</div><div class="sc-val">${fmt(TOTAL)}</div></div>
+    <div class="sc"><div class="sc-label">সঞ্চয় হয়েছে</div><div class="sc-val green">${fmt(saved)}</div></div>
+    <div class="sc"><div class="sc-label">বাকি আছে</div><div class="sc-val amber">${fmt(remaining)}</div></div>
+    <div class="sc"><div class="sc-label">সম্পন্ন দিন</div><div class="sc-val">${done.size} / 100</div></div>
+  `;
+
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('pctLabel').textContent=pct+'%';
+
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  savings.forEach((amt,i)=>{
+    const isDone=done.has(i);
+    const isNext=(i===nextDay&&!isDone);
+    const d=document.createElement('div');
+    d.className='dc'+(isDone?' done':isNext?' today':'');
+    d.innerHTML=`<div class="dc-day">Day ${i+1}</div><div class="dc-amt">${fmt(amt)}</div><div class="dc-check">${isDone?'✓ সম্পন্ন':isNext?'→ পরবর্তী':'○'}</div>`;
+    d.onclick=()=>openModal(i);
+    grid.appendChild(d);
+  });
+}
+
+function openModal(i){
+  activeIdx=i;
+  const isDone=done.has(i);
+  document.getElementById('mTitle').textContent=`Day ${i+1}`;
+  document.getElementById('mDesc').textContent=`${i+1} তম দিনের সঞ্চয়`;
+  document.getElementById('mAmt').textContent=fmt(savings[i]);
+  document.getElementById('mCum').textContent=`এই দিন পর্যন্ত মোট: ${fmt(cum(i))}`;
+  const btn=document.getElementById('mToggle');
+  btn.textContent=isDone?'পূর্বাবস্থায় ফেরান':'সম্পন্ন করুন';
+  btn.className=isDone?'danger':'primary';
+  document.getElementById('backdrop').classList.add('open');
+}
+
+function modalToggle(){
+  if(activeIdx===null)return;
+  if(done.has(activeIdx))done.delete(activeIdx);else done.add(activeIdx);
+  save();render();openModal(activeIdx);
+}
+
+function closeModal(){
+  document.getElementById('backdrop').classList.remove('open');
+  activeIdx=null;
+}
+
+function markNext(){
+  const next=savings.findIndex((_,i)=>!done.has(i));
+  if(next===-1){alert('সব দিন সম্পন্ন! অভিনন্দন!');return;}
+  openModal(next);
+}
+
+function undoLast(){
+  const last=Math.max(...[...done]);
+  if(done.size===0||last===-Infinity)return;
+  done.delete(last);save();render();
+}
+
+function resetAll(){
+  if(!confirm('সব ডেটা মুছে ফেলবেন?'))return;
+  done.clear();save();render();
+}
+
+document.getElementById('backdrop').onclick=function(e){if(e.target===this)closeModal();}
+render();
+</script>
