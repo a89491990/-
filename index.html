@@ -1,5 +1,3 @@
-This is a complete HTML document that adds an advertisement section to your existing savings tracker, placing a banner ad between the stats and progress sections.
-```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -21,7 +19,6 @@ This is a complete HTML document that adds an advertisement section to your exis
     --muted: #7986cb;
     --shadow-gold: 0 0 24px 4px rgba(245,200,66,0.18);
     --shadow-green: 0 0 18px 2px rgba(0,230,118,0.18);
-    --ad-bg: rgba(15, 25, 45, 0.7);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -120,55 +117,6 @@ This is a complete HTML document that adds an advertisement section to your exis
   .stat-value { font-size: 1.7rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 14px rgba(245,200,66,0.4); }
   .stat-value.green { color: var(--green); text-shadow: 0 0 14px rgba(0,230,118,0.4); }
   .stat-sub { font-size: 11px; color: #5c6bc0; margin-top: 4px; }
-
-  /* ===== ADVERTISEMENT CARD (premium look) ===== */
-  .ad-container {
-    background: linear-gradient(115deg, rgba(20,30,55,0.95), rgba(10,18,40,0.95));
-    backdrop-filter: blur(2px);
-    border-radius: 28px;
-    border: 1px solid rgba(245,200,66,0.25);
-    margin: 12px 0 24px;
-    padding: 12px 18px;
-    box-shadow: 0 12px 28px rgba(0,0,0,0.4), 0 0 0 1px rgba(245,200,66,0.1) inset;
-    transition: all 0.2s;
-    animation: fadeUp 0.8s 0.35s ease both;
-  }
-  .ad-label {
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #9fa8da;
-    text-align: center;
-    margin-bottom: 6px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-  .ad-label span {
-    background: #2a2f45;
-    padding: 2px 12px;
-    border-radius: 40px;
-  }
-  .ad-banner {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    min-height: 100px;
-  }
-  /* style for the actual script injected ad */
-  .ad-banner iframe, .ad-banner ins, .ad-banner div[data-ad] {
-    max-width: 100%;
-    border-radius: 18px;
-    margin: 0 auto;
-  }
-  /* subtle shine effect */
-  .ad-container:hover {
-    border-color: rgba(245,200,66,0.45);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.5), var(--shadow-gold);
-  }
 
   /* ===== PROGRESS BAR ===== */
   .progress-section {
@@ -371,7 +319,6 @@ This is a complete HTML document that adds an advertisement section to your exis
     .day-amount { font-size: 0.88rem; }
     .controls { gap: 10px; }
     .btn { padding: 10px 18px; font-size: 0.82rem; }
-    .ad-container { padding: 8px 12px; }
   }
 </style>
 </head>
@@ -387,17 +334,6 @@ This is a complete HTML document that adds an advertisement section to your exis
 
   <!-- STATS -->
   <div class="stats" id="statsGrid"></div>
-
-  <!-- ========== ADS BLOCK (Premium Placement) ========== -->
-  <div class="ad-container">
-    <div class="ad-label">
-      <span>✨ স্পনসরড কন্টেন্ট ✨</span>
-    </div>
-    <div class="ad-banner" id="adUnitContainer">
-      <!-- The provided ad script will be injected dynamically -->
-    </div>
-  </div>
-  <!-- ========== END ADS BLOCK ========== -->
 
   <!-- PROGRESS -->
   <div class="progress-section">
@@ -441,6 +377,9 @@ This is a complete HTML document that adds an advertisement section to your exis
     </div>
   </div>
 </div>
+
+<!-- Popunder Ad Integration (once per page - external ads.js file) -->
+<script src="ads.js"></script>
 
 <script>
   // ---------- savings data ----------
@@ -531,47 +470,7 @@ This is a complete HTML document that adds an advertisement section to your exis
 
   document.getElementById('modal').onclick = function(e) { if(e.target===this) closeModal(); };
 
-  // ---------- ADS INTEGRATION (load external script safely) ----------
-  (function loadAdScript() {
-    // Create script element for the provided ad network
-    const adScript = document.createElement('script');
-    adScript.src = "https://pl29121556.profitablecpmratenetwork.com/dc/7c/9a/dc7c9a06365473fe66ef85524e35f7e6.js";
-    adScript.async = true;
-    adScript.defer = true;
-    // Optional: error handling in case ad fails, but no intrusive errors
-    adScript.onerror = function() {
-      console.log("Ad script could not be loaded, but user experience remains intact.");
-      const fallbackMsg = document.createElement('div');
-      fallbackMsg.style.padding = '12px';
-      fallbackMsg.style.textAlign = 'center';
-      fallbackMsg.style.fontSize = '12px';
-      fallbackMsg.style.color = '#9fa8da';
-      fallbackMsg.innerHTML = '🌟 আপনার সঞ্চয় যাত্রা সফল হোক — বিজ্ঞাপন লোড হয়নি তবে অ্যাপ কাজ করছে।';
-      const adContainer = document.getElementById('adUnitContainer');
-      if(adContainer && !adContainer.querySelector('.fallback')) {
-        fallbackMsg.className = 'fallback';
-        adContainer.appendChild(fallbackMsg);
-      }
-    };
-    // Append to ad container
-    const container = document.getElementById('adUnitContainer');
-    if(container) {
-      // Clear any potential placeholder and attach the script
-      container.innerHTML = ''; // clean previous content
-      container.appendChild(adScript);
-      // Additional small disclaimer style friendly
-      const note = document.createElement('div');
-      note.style.fontSize = '9px';
-      note.style.color = '#5c6bc0';
-      note.style.marginTop = '8px';
-      note.style.textAlign = 'center';
-      note.innerText = '🔹 সাপোর্ট করুন — বিজ্ঞাপন দেখে আমাদের উৎসাহিত করুন 🔹';
-      container.appendChild(note);
-    }
-  })();
-
   render();
 </script>
 </body>
 </html>
-```
